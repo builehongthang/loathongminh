@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LOA THÔNG MINH CHÍP CHÍP</title>
+    <style>
+        /* Thiết lập bố cục toàn màn hình để căn loa vào chính giữa */
+        html, body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background-color: #ffe0e9; /* Nền hồng kẹo ngọt */
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+        }
+
+        body { 
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between; /* Phân bổ đều Tiêu đề - Loa - Trạng thái */
+            box-sizing: border-box;
+            padding: 40px 20px;
+            position: relative;
+        }
+
+        /* 👑 TIÊU ĐỀ PHÍA TRÊN */
+        h1 {
+            color: #ff1493;
+            font-size: 38px;
+            margin: 0;
+            text-shadow: 2px 2px 0px #fff;
+            z-index: 20;
+        }
+
+        /* 🎪 HỆ THỐNG EMOJI TRANG TRÍ XUNG QUANH NỀN */
+        .decor-emoji {
+            position: absolute;
+            font-size: 45px;
+            user-select: none;
+            opacity: 0.7;
+            animation: float-slow 3s infinite alternate ease-in-out;
+            z-index: 1;
+        }
+        .e1 { top: 15%; left: 8%; animation-delay: 0s; }
+        .e2 { top: 18%; right: 10%; animation-delay: 0.5s; }
+        .e3 { bottom: 20%; left: 8%; animation-delay: 1s; }
+        .e4 { bottom: 20%; right: 10%; animation-delay: 1.5s; }
+
+        @keyframes float-slow {
+            0% { transform: translateY(0) rotate(0deg); }
+            100% { transform: translateY(-10px) rotate(5deg); }
+        }
+
+        /* 🏰 SÂN KHẤU GIỮA MÀN HÌNH - ĐẢM BẢO LOA LUÔN NẰM CHÍNH GIỮA TUYỆT ĐỐI */
+        .stage {
+            position: relative;
+            width: 450px; 
+            height: 450px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-grow: 1; /* Tự động co giãn chiếm trọn không gian ở giữa */
+            z-index: 10;
+        }
+
+        .speaker-container {
+            position: relative;
+            width: 400px; /* Kích thước loa siêu to */
+            height: 400px;
+            cursor: pointer;
+            transition: transform 0.2s;
+            z-index: 10;
+        }
+
+        #speaker { 
+            width: 100%; 
+            height: 100%;
+            object-fit: contain;
+            filter: drop-shadow(0 15px 25px rgba(0, 0, 0, 0.15)); 
+        }
+
+        .speaker-container:active { 
+            transform: scale(0.92); 
+        }
+
+        /* 🎤 HIỆU ỨNG SÓNG ÂM LAN TỎA (Khi đang nghe) */
+        .sonar-wave {
+            position: absolute;
+            width: 380px;
+            height: 380px;
+            border-radius: 50%;
+            background-color: #ff4081;
+            opacity: 0;
+            z-index: 2;
+            pointer-events: none;
+            display: none;
+        }
+        .listening .sonar-wave {
+            display: block;
+            animation: sonar 1s infinite linear;
+        }
+        @keyframes sonar {
+            0% { transform: scale(0.8); opacity: 0.7; }
+            100% { transform: scale(1.6); opacity: 0; }
+        }
+
+        /* Loa lắc lư khi đang nghe */
+        .listening .speaker-container {
+            animation: listen-shake 0.4s infinite alternate ease-in-out;
+        }
+        @keyframes listen-shake {
+            0% { transform: rotate(-4deg); }
+            100% { transform: rotate(4deg); }
+        }
+
+        /* 🎵 HIỆU ỨNG NỐT NHẠC BAY LÊN (Khi phát nhạc) */
+        .music-note {
+            position: absolute;
+            font-size: 55px; 
+            opacity: 0;
+            z-index: 5;
+            pointer-events: none;
+        }
+        .playing-music .music-note {
+            animation: fly-up 1.8s infinite linear;
+        }
+        .note1 { left: 15%; color: #ff1493; animation-delay: 0s !important; }
+        .note2 { left: 45%; color: #228be6; animation-delay: 0.5s !important; }
+        .note3 { left: 75%; color: #40c057; animation-delay: 1s !important; }
+
+        @keyframes fly-up {
+            0% { transform: translateY(150px) scale(0.4); opacity: 0; }
+            40% { opacity: 1; }
+            100% { transform: translateY(-220px) translateX(30px) scale(1.3) rotate(45deg); opacity: 0; }
+        }
+        
+        /* Loa nhún nhảy khi phát nhạc */
+        .playing-music .speaker-container {
+            animation: dance 0.5s infinite alternate ease-in-out;
+        }
+        @keyframes dance {
+            0% { transform: translateY(0) scale(1); }
+            100% { transform: translateY(-25px) scale(1.06); }
+        }
+
+        /* 💬 HIỆU ỨNG DẤU CHẤM SUY NGHĨ */
+        .thinking-dots {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .thinking-dots span {
+            width: 18px; 
+            height: 18px;
+            background-color: #ff1493;
+            border-radius: 50%;
+            animation: dot-bounce 1.4s infinite ease-in-out both;
+        }
+        .thinking-dots span:nth-child(1) { animation-delay: -0.32s; }
+        .thinking-dots span:nth-child(2) { animation-delay: -0.16s; }
+        
+        @keyframes dot-bounce {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1.0); }
+        }
+
+        /* 💬 DÒNG TRẠNG THÁI PHÍA DƯỚI */
+        #status-bubble { 
+            font-size: 46px; 
+            color: #ff1493; 
+            font-weight: bold; 
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 20;
+            margin: 0;
+        }
+
+        /* Dấu X lỗi khổng lồ màu đỏ */
+        .error-x {
+            font-size: 60px;
+            color: #e63946;
+            animation: pop-in 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        @keyframes pop-in {
+            0% { transform: scale(0); }
+            100% { transform: scale(1); }
+        }
+
+        /* Ẩn hoàn toàn trình phát nhạc */
+        #youtube-player-area {
+            position: fixed;
+            bottom: -500px;
+            left: 0;
+            width: 1px; height: 1px;
+            opacity: 0;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Tiêu đề mới bổ sung phía trên cùng -->
+    <h1>LOA THÔNG MINH CHÍP CHÍP</h1>
+
+    <!-- Các emoji trang trí bốn góc nền -->
+    <div class="decor-emoji e1">🧸</div>
+    <div class="decor-emoji e2">🎈</div>
+    <div class="decor-emoji e3">🐱</div>
+    <div class="decor-emoji e4">🌟</div>
+
+    <!-- Sân khấu trung tâm giữ Loa nằm chính giữa màn hình -->
+    <div class="stage" id="main-stage">
+        <div class="sonar-wave"></div>
+        
+        <!-- Nốt nhạc bay ra từ loa -->
+        <div class="music-note note1">🎵</div>
+        <div class="music-note note2">🎶</div>
+        <div class="music-note note3">🎉</div>
+
+        <!-- Khối chứa hình ảnh Loa Siêu To -->
+        <div class="speaker-container" onclick="startListen()">
+            <img id="speaker" src="https://png.pngtree.com/png-clipart/20250123/original/pngtree-photorealistic-smart-home-speaker-with-metallic-finish-png-image_20140003.png" alt="Loa Chíp Chíp">
+        </div>
+    </div>
+
+    <!-- Trạng thái hiển thị phía dưới cùng -->
+    <div id="status-bubble">Bấm loa! 👇</div>
+
+    <!-- Trình phát nhạc ẩn -->
+    <div id="youtube-player-area"></div>
+
+    <script>
+        var recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+        recognition.lang = 'vi-VN';
+        
+        var stage = document.getElementById('main-stage');
+        var statusBubble = document.getElementById('status-bubble');
+        var playerArea = document.getElementById('youtube-player-area');
+
+        function startListen() {
+            try {
+                recognition.start();
+                stage.className = "stage listening";
+                statusBubble.innerHTML = "🎤 Đang nghe...";
+            } catch (e) {
+                console.log("Loa vẫn đang nghe bé nói.");
+            }
+        }
+
+        recognition.onresult = function(event) {
+            stage.className = "stage"; 
+            statusBubble.innerHTML = '<div class="thinking-dots"><span></span><span></span><span></span></div>';
+            
+            var text = event.results[0][0].transcript.toLowerCase();
+            
+            // Giả lập hiệu ứng suy nghĩ tạo tính tương tác bất ngờ
+            setTimeout(function() {
+                // 1. LỆNH CHÀO HỎI
+                if (text.includes("chào") || text.includes("hello")) {
+                    statusBubble.innerHTML = "😊 Chào bé!";
+                } 
+                
+                // 2. LỆNH MỞ NHẠC (Baby Shark sôi động)
+                else if (text.includes("mở nhạc") || text.includes("phát nhạc") || text.includes("bật nhạc")) {
+                    statusBubble.innerHTML = "🥳 NHẢY THÔI!";
+                    stage.className = "stage playing-music";
+                    playerArea.innerHTML = '<iframe width="1" height="1" src="https://www.youtube.com/embed/wf5xIAsM5nI?autoplay=1" frameborder="0" allow="autoplay; encrypted-media"></iframe>';
+                } 
+                
+                // 3. LỆNH TẮT NHẠC
+                else if (text.includes("tắt nhạc") || text.includes("dừng nhạc") || text.includes("im lặng")) {
+                    statusBubble.innerHTML = "🤫 Suỵt!";
+                    stage.className = "stage";
+                    playerArea.innerHTML = ''; 
+                } 
+                
+                // 4. KHÔNG HIỂU CÂU LỆNH
+                else {
+                    statusBubble.innerHTML = "🤔 ?";
+                }
+            }, 800);
+        }
+        
+        // ❌ THAY THẾ CHỮ BẰNG DẤU X MÀU ĐỎ KHI CÓ LỖI MICRO / KHÔNG NGHE ĐƯỢC
+        recognition.onerror = function(event) {
+            stage.className = "stage";
+            statusBubble.innerHTML = '<span class="error-x">❌</span>';
+        }
+        
+        // Trả trạng thái ban đầu khi kết thúc đợt nhận diện
+        recognition.onend = function() {
+            if(stage.classList.contains('listening')) {
+                stage.className = "stage";
+                statusBubble.innerHTML = "Bấm loa! 👇";
+            }
+        }
+    </script>
+</body>
+</html>
