@@ -53,7 +53,7 @@
             100% { transform: translateY(-10px) rotate(5deg); }
         }
 
-        /* 🏰 SÂN KHẤU GIỮA MÀN HÌNH - ĐẢM BẢO LOA LUÔN NẰM CHÍNH GIỮA TUYỆT ĐỐI */
+        /* 🏰 SÂN KHẤU GIỮA MÀN HÌNH */
         .stage {
             position: relative;
             width: 450px; 
@@ -61,13 +61,13 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            flex-grow: 1; /* Tự động co giãn chiếm trọn không gian ở giữa */
+            flex-grow: 1;
             z-index: 10;
         }
 
         .speaker-container {
             position: relative;
-            width: 400px; /* Kích thước loa siêu to */
+            width: 400px;
             height: 400px;
             cursor: pointer;
             transition: transform 0.2s;
@@ -190,20 +190,11 @@
             0% { transform: scale(0); }
             100% { transform: scale(1); }
         }
-
-        /* Ẩn hoàn toàn trình phát nhạc */
-        #youtube-player-area {
-            position: fixed;
-            bottom: -500px;
-            left: 0;
-            width: 1px; height: 1px;
-            opacity: 0;
-        }
     </style>
 </head>
 <body>
 
-    <!-- Tiêu đề mới bổ sung phía trên cùng -->
+    <!-- Tiêu đề phía trên cùng -->
     <h1>LOA THÔNG MINH CHÍP CHÍP</h1>
 
     <!-- Các emoji trang trí bốn góc nền -->
@@ -212,7 +203,7 @@
     <div class="decor-emoji e3">🐱</div>
     <div class="decor-emoji e4">🌟</div>
 
-    <!-- Sân khấu trung tâm giữ Loa nằm chính giữa màn hình -->
+    <!-- Sân khấu trung tâm -->
     <div class="stage" id="main-stage">
         <div class="sonar-wave"></div>
         
@@ -222,7 +213,7 @@
         <div class="music-note note3">🎉</div>
 
         <!-- Khối chứa hình ảnh Loa Siêu To -->
-        <div class="speaker-container" onclick="startListen()">
+        <div class="speaker-container" onclick="handleSpeakerClick()">
             <img id="speaker" src="https://png.pngtree.com/png-clipart/20250123/original/pngtree-photorealistic-smart-home-speaker-with-metallic-finish-png-image_20140003.png" alt="Loa Chíp Chíp">
         </div>
     </div>
@@ -230,8 +221,8 @@
     <!-- Trạng thái hiển thị phía dưới cùng -->
     <div id="status-bubble">Bấm loa! 👇</div>
 
-    <!-- Trình phát nhạc ẩn -->
-    <div id="youtube-player-area"></div>
+    <!-- Trình phát nhạc MP3 offline -->
+    <audio id="audio-player" src="baby_shark.mp3"></audio>
 
     <script>
         var recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
@@ -239,15 +230,32 @@
         
         var stage = document.getElementById('main-stage');
         var statusBubble = document.getElementById('status-bubble');
-        var playerArea = document.getElementById('youtube-player-area');
+        var audioPlayer = document.getElementById('audio-player');
 
-        function startListen() {
+        // Hàm tắt nhạc triệt để
+        function stopMusic() {
+            audioPlayer.pause();
+            audioPlayer.currentTime = 0;
+            stage.classList.remove('playing-music');
+        }
+
+        // Xử lý khi nhấn trực tiếp vào loa
+        function handleSpeakerClick() {
+            // Nếu nhạc đang phát -> Bấm loa sẽ dừng nhạc ngay
+            if (!audioPlayer.paused) {
+                stopMusic();
+                stage.className = "stage";
+                statusBubble.innerHTML = "🤫 Suỵt!";
+                return;
+            }
+
+            // Nếu nhạc không phát -> Tiến hành lắng nghe giọng nói
             try {
                 recognition.start();
                 stage.className = "stage listening";
                 statusBubble.innerHTML = "🎤 Đang nghe...";
             } catch (e) {
-                console.log("Loa vẫn đang nghe bé nói.");
+                console.log("Loa đang nghe...");
             }
         }
 
@@ -257,25 +265,27 @@
             
             var text = event.results[0][0].transcript.toLowerCase();
             
-            // Giả lập hiệu ứng suy nghĩ tạo tính tương tác bất ngờ
             setTimeout(function() {
                 // 1. LỆNH CHÀO HỎI
                 if (text.includes("chào") || text.includes("hello")) {
                     statusBubble.innerHTML = "😊 Chào bé!";
                 } 
                 
-                // 2. LỆNH MỞ NHẠC (Baby Shark sôi động)
+                // 2. LỆNH MỞ NHẠC
                 else if (text.includes("mở nhạc") || text.includes("phát nhạc") || text.includes("bật nhạc")) {
                     statusBubble.innerHTML = "🥳 NHẢY THÔI!";
                     stage.className = "stage playing-music";
-                    playerArea.innerHTML = '<iframe width="1" height="1" src="https://www.youtube.com/embed/wf5xIAsM5nI?autoplay=1" frameborder="0" allow="autoplay; encrypted-media"></iframe>';
+                    
+                    audioPlayer.currentTime = 0;
+                    audioPlayer.play().catch(function(err) {
+                        console.log("Lỗi phát nhạc:", err);
+                    });
                 } 
                 
-                // 3. LỆNH TẮT NHẠC
-                else if (text.includes("tắt nhạc") || text.includes("dừng nhạc") || text.includes("im lặng")) {
+                // 3. LỆNH TẮT NHẠC (Dừng nhạc hoàn toàn)
+                else if (text.includes("tắt") || text.includes("dừng") || text.includes("im lặng") || text.includes("ngưng")) {
+                    stopMusic();
                     statusBubble.innerHTML = "🤫 Suỵt!";
-                    stage.className = "stage";
-                    playerArea.innerHTML = ''; 
                 } 
                 
                 // 4. KHÔNG HIỂU CÂU LỆNH
@@ -285,17 +295,19 @@
             }, 800);
         }
         
-        // ❌ THAY THẾ CHỮ BẰNG DẤU X MÀU ĐỎ KHI CÓ LỖI MICRO / KHÔNG NGHE ĐƯỢC
+        // Dấu X lỗi khi gặp lỗi Micro
         recognition.onerror = function(event) {
             stage.className = "stage";
             statusBubble.innerHTML = '<span class="error-x">❌</span>';
         }
         
-        // Trả trạng thái ban đầu khi kết thúc đợt nhận diện
+        // Trả trạng thái ban đầu khi kết thúc đợt nhận diện nếu không mở nhạc
         recognition.onend = function() {
-            if(stage.classList.contains('listening')) {
-                stage.className = "stage";
-                statusBubble.innerHTML = "Bấm loa! 👇";
+            if (stage.classList.contains('listening')) {
+                stage.className = audioPlayer.paused ? "stage" : "stage playing-music";
+                if (audioPlayer.paused) {
+                    statusBubble.innerHTML = "Bấm loa! 👇";
+                }
             }
         }
     </script>
